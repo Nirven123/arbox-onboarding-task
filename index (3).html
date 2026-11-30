@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arbox | מטלת בית – Onboarding Specialist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== הגדרות צבע – אפשר להחליף כאן לצבעי המותג המדויקים ===== */
+:root{
+  --paper:#F4F6FB; --surface:#FFFFFF; --ink:#17203A; --muted:#5A6582;
+  --line:#DCE2EE; --brand:#2B5BF5; --brand-ink:#FFFFFF; --brand-soft:#E9EFFF;
+  --ok:#0F9D63; --ok-soft:#E3F6EE; --warn:#B86E00; --warn-soft:#FFF4E0;
+  --quote:#FFF7E6; --quote-line:#F0C46A;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D1323; --surface:#151D33; --ink:#E7EBF5; --muted:#9BA6C2;
+    --line:#26314F; --brand:#6F8EFF; --brand-ink:#0D1323; --brand-soft:#1C2850;
+    --ok:#3CCB8D; --ok-soft:#12332A; --warn:#F2B04E; --warn-soft:#33270F;
+    --quote:#2A2312; --quote-line:#8C6A22; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0D1323; --surface:#151D33; --ink:#E7EBF5; --muted:#9BA6C2;
+  --line:#26314F; --brand:#6F8EFF; --brand-ink:#0D1323; --brand-soft:#1C2850;
+  --ok:#3CCB8D; --ok-soft:#12332A; --warn:#F2B04E; --warn-soft:#33270F;
+  --quote:#2A2312; --quote-line:#8C6A22; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Rubik","Segoe UI",Arial,"Helvetica Neue",sans-serif;font-size:17px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* ===== כותרת עליונה ===== */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.logo{font-weight:800;font-size:26px;letter-spacing:-.5px;color:var(--brand);direction:ltr;line-height:1}
+.logo span{color:var(--ink)}
+.role{color:var(--muted);font-size:15px;border-inline-start:1px solid var(--line);padding-inline-start:16px}
+.clock{margin-inline-start:auto;font-size:15px;color:var(--muted);white-space:nowrap}
+.clock b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.saved{font-size:13px;color:var(--ok);opacity:0;transition:opacity .3s}
+.saved.show{opacity:1}
+
+/* פס הזמן – 75 דקות לפי חלוקת המטלה */
+.timebar{max-width:1120px;margin:0 auto;padding:0 20px 12px;display:none}
+.timebar.on{display:block}
+.segs{display:flex;gap:4px;height:8px}
+.seg{position:relative;background:var(--brand-soft);border-radius:4px;overflow:hidden}
+.seg i{position:absolute;inset:0 0 0 auto;width:0;background:var(--brand);border-radius:4px;transition:width .6s}
+.seglabels{display:flex;gap:4px;font-size:12.5px;color:var(--muted);margin-top:5px}
+.seglabels span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== פריסה ===== */
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;align-items:start}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 120px)}
+.rail h4{margin:18px 0 6px;font-size:13.5px;color:var(--muted);font-weight:500}
+.rail h4:first-child{margin-top:0}
+.rail button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--ink)}
+.rail button:hover{background:var(--brand-soft)}
+.rail button[aria-current="step"]{background:var(--brand);color:var(--brand-ink);font-weight:500}
+.rail button:disabled{opacity:.45;cursor:not-allowed;background:none}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px}
+.dot.part{border-color:var(--brand)}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.rail button[aria-current="step"] .dot{border-color:var(--brand-ink)}
+.rail button[aria-current="step"] .dot.done{background:var(--brand-ink);color:var(--brand)}
+.mstep{display:none;font-size:14px;color:var(--muted);margin-bottom:8px}
+
+main{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 32px}
+.kicker{font-size:15px;color:var(--brand);font-weight:600;margin:0 0 4px}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-.3px}
+h2{font-size:27px;line-height:1.25;margin:0 0 6px;font-weight:700}
+.rec{display:inline-block;font-size:14px;color:var(--muted);margin-bottom:22px}
+p{margin:0 0 14px;max-width:68ch}
+.lead{font-size:18.5px;color:var(--ink)}
+ul.plain{margin:0 0 16px;padding-inline-start:22px;max-width:68ch}
+ul.plain li{margin-bottom:6px}
+
+.facts{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 26px}
+.fact{background:var(--brand-soft);border-radius:10px;padding:12px 16px;min-width:150px}
+.fact b{display:block;font-size:22px;line-height:1.2}
+.fact span{font-size:14px;color:var(--muted)}
+
+/* טבלאות נתונים */
+.tblwrap{overflow-x:auto;margin:10px 0 22px;border:1px solid var(--line);border-radius:10px}
+.tblcap{font-weight:600;margin:20px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:520px}
+th,td{padding:9px 14px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--paper);font-weight:600;color:var(--muted);font-size:14px}
+tr:last-child td{border-bottom:0}
+.ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.callout{border-inline-start:4px solid var(--brand);background:var(--brand-soft);padding:12px 16px;border-radius:6px;margin:6px 0 18px;font-weight:500}
+
+/* ציטוט לקוח – כמו הודעה מהשטח */
+.quote{position:relative;background:var(--quote);border:1px solid var(--quote-line);border-radius:16px 16px 16px 4px;padding:16px 20px 14px;margin:8px 0 22px;max-width:62ch;font-size:17.5px}
+.quote small{display:block;color:var(--muted);font-size:13.5px;margin-bottom:4px}
+
+/* שאלות */
+.q{margin:26px 0 8px;padding-top:22px;border-top:1px dashed var(--line)}
+.q label{display:flex;gap:12px;font-weight:600;font-size:17.5px;margin-bottom:10px;max-width:70ch}
+.q .letter{flex:none;width:30px;height:30px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:15px;font-weight:700}
+textarea{width:100%;min-height:150px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper);line-height:1.6;font-size:16.5px}
+textarea:focus{border-color:var(--brand);background:var(--surface);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.count{font-size:13px;color:var(--muted);margin-top:4px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:500;margin-bottom:6px}
+.field input{width:100%;max-width:440px;border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;background:var(--paper);font-size:16.5px}
+.field input:focus{border-color:var(--brand);background:var(--surface);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.err{color:#D23B3B;font-size:14px;margin-top:4px;min-height:1em}
+
+/* ניווט */
+.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:28px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:13px 22px;font-weight:600;font-size:16.5px;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand)}
+.btn:disabled{opacity:.55;cursor:progress}
+
+/* סקירה */
+.rev{list-style:none;padding:0;margin:16px 0}
+.rev li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.rev .st{flex:none;font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px;margin-top:2px}
+.st.ok{background:var(--ok-soft);color:var(--ok)}
+.st.no{background:var(--warn-soft);color:var(--warn)}
+.rev button{background:none;border:0;padding:0;text-align:start;cursor:pointer;color:var(--ink);font-size:15.5px}
+.rev button:hover{color:var(--brand);text-decoration:underline}
+.rev .grp{font-weight:700;color:var(--muted);font-size:14px;padding-top:18px;border-bottom:0}
+.warnbox{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:12px 16px;margin:10px 0}
+
+.donecard{text-align:center;padding:56px 32px}
+.donecard .tick{width:74px;height:74px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:38px;margin:0 auto 18px}
+.donecard p{margin-inline:auto}
+.fallback{margin-top:24px;text-align:start;background:var(--warn-soft);border-radius:12px;padding:18px 20px}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:0;padding-top:18px}
+  .rail{display:none}
+  .mstep{display:block}
+  .card{padding:22px 18px;border-radius:12px}
+  h1{font-size:27px} h2{font-size:23px}
+  .role{display:none}
+  .seglabels{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div class="logo" aria-label="Arbox">ar<span>box</span></div>
+    <div class="role">מטלת בית לתפקיד Onboarding Specialist</div>
+    <div class="saved" id="saved">נשמר</div>
+    <div class="clock" id="clock" hidden>זמן שעבר <b id="elapsed">0:00</b> מתוך 75 דקות מומלצות</div>
+  </div>
+  <div class="timebar" id="timebar" aria-hidden="true">
+    <div class="segs">
+      <div class="seg" style="flex:20"><i id="s1"></i></div>
+      <div class="seg" style="flex:35"><i id="s2"></i></div>
+      <div class="seg" style="flex:20"><i id="s3"></i></div>
+    </div>
+    <div class="seglabels">
+      <span style="flex:20">חלק א׳, 20 דק׳</span>
+      <span style="flex:35">חלק ב׳, 35 דק׳</span>
+      <span style="flex:20">חלק ג׳, 20 דק׳</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="rail" id="rail" aria-label="שלבי המטלה"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+/* =====================================================================
+   הגדרות – להדביק כאן את כתובת ה-Web App של Google Apps Script
+   ===================================================================== */
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbw9N5janGuUYm3i4v4aQEWjQwLlJ1zOSCuMZ0SMBJ8Q4RDw8LZ9M17RLIJJZDTiefJcPg/exec";            // לדוגמה: https://script.google.com/macros/s/XXXX/exec
+const CONTACT_EMAIL = "";         // כתובת לגיבוי, אם השליחה נכשלת (לא חובה)
+const STORE_KEY = "arbox-onb-task-v1";
+
+/* ===== תוכן המטלה ===== */
+const tbl1 = `
+<div class="tblcap">טבלה 1, רשימת לקוחות</div>
+<div class="tblwrap"><table>
+<thead><tr><th>מזהה לקוח</th><th>שם מלא</th><th>טלפון</th><th>סטטוס</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>דנה כהן</td><td><span class="ltr">0501234567</span></td><td>פעיל</td></tr>
+<tr><td>102</td><td>יוסי לוי</td><td><span class="ltr">+972542345678</span></td><td>פעיל</td></tr>
+<tr><td>103</td><td>מיכל ישראלי</td><td></td><td>לא פעיל</td></tr>
+<tr><td>104</td><td>רונית אברהם</td><td><span class="ltr">052-1234567</span></td><td>פעיל</td></tr>
+<tr><td>105</td><td>דנה כהן</td><td><span class="ltr">050-1234567</span></td><td>פעיל</td></tr>
+<tr><td>106</td><td>עמית דוד</td><td><span class="ltr">054-1234567</span></td><td>פעיל</td></tr>
+</tbody></table></div>`;
+
+const tbl2 = `
+<div class="tblcap">טבלה 2, שירותים שנרכשו</div>
+<div class="tblwrap"><table>
+<thead><tr><th>מזהה לקוח</th><th>שירות</th><th>תאריך התחלה</th><th>תאריך סיום</th><th>מחיר בש״ח</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>מנוי חודשי</td><td><span class="ltr">01/11/2026</span></td><td><span class="ltr">30/11/2026</span></td><td>350</td></tr>
+<tr><td>102</td><td>כרטיסיית 10 מפגשים</td><td><span class="ltr">01/10/2026</span></td><td><span class="ltr">31/12/2026</span></td><td>800</td></tr>
+<tr><td>103</td><td>מנוי חודשי</td><td><span class="ltr">01/11/2026</span></td><td><span class="ltr">30/11/2026</span></td><td>350</td></tr>
+<tr><td>104</td><td>מנוי חודשי</td><td><span class="ltr">01/10/2026</span></td><td><span class="ltr">31/10/2026</span></td><td>350</td></tr>
+<tr><td>106</td><td>כרטיסיית 10 מפגשים</td><td><span class="ltr">01/11/2026</span></td><td></td><td></td></tr>
+<tr><td>108</td><td>מנוי חודשי</td><td><span class="ltr">01/11/2026</span></td><td><span class="ltr">30/11/2026</span></td><td>350</td></tr>
+</tbody></table></div>`;
+
+const quote = (who, text) => `<div class="quote"><small>${who}</small>“${text}”</div>`;
+
+const STEPS = [
+  { id:"start", kind:"start", rail:"פרטים והנחיות" },
+
+  { id:"a", part:"א", partTitle:"עבודה עם נתונים", rail:"הסבת נתונים", title:"חלק א׳: עבודה עם נתונים", rec:"זמן מומלץ: 20 דקות",
+    blocks:[
+      {html:`<p class="lead">עסק שעובר למערכת Arbox העביר אליך נתונים מהמערכת הקודמת לצורך הסבתם למערכת החדשה. להלן דוגמה מתוך הנתונים שהתקבלו.</p>${tbl1}${tbl2}
+      <div class="callout">תאריך הייחוס לביצוע ההסבה הוא <span class="ltr">29/11/2026</span>.</div>
+      <p>לקראת המעבר למערכת החדשה, הלקוח מבקש להעביר את הלקוחות והשירותים הפעילים שלו.</p>
+      <p>במערכת החדשה נדרש שם פרטי ושם משפחה בשדות נפרדים, מספר טלפון בפורמט אחיד ושיוך כל שירות ללקוח המתאים.</p>`},
+      {q:"a1", letter:"א", short:"א-א | בעיות ואי-התאמות בנתונים", text:"אילו בעיות או אי-התאמות זיהית בנתונים? הצג אותן בצורה מסודרת והסבר כיצד היית מטפל בכל אחת מהן."},
+      {q:"a2", letter:"ב", short:"א-ב | רשומות לקוחות 101 ו-102", text:"הצג כיצד צריכות להיראות הרשומות של לקוחות 101 ו-102 לאחר הכנתן להעברה למערכת החדשה, כולל פרטי השירותים שלהם."},
+      {q:"a3", letter:"ג", short:"א-ג | שאלות והודעה ללקוח", text:"אילו שאלות היית מפנה ללקוח לפני ביצוע ההסבה? נסח הודעה קצרה שתשלח לו."},
+      {q:"a4", letter:"ד", short:"א-ד | וידוא תקינות אחרי ההעברה", text:"כיצד תוודא לאחר העברת הנתונים שהמידע שהועבר למערכת החדשה תקין ומלא?"}
+    ]},
+
+  { id:"b1", part:"ב", partTitle:"יישום מערכות ומצבים מהשטח", rail:"מרכז טיפולי עובר מערכת", title:"חלק ב׳, שאלה 1: מרכז טיפולי עובר מערכת", rec:"זמן מומלץ לחלק ב׳ כולו: 35 דקות",
+    blocks:[
+      {html:`<p class="lead">מרכז טיפולי עם 15 מטפלים, שתי מזכירות ומנהלת עובר לניהול הפעילות שלו במערכת חדשה.</p>
+      <p>כיום המרכז מנהל תורים ביומן גוגל, פרטי מטופלים באקסל, תיעודי טיפול במסמכים נפרדים ומעקב אחר תשלומים באופן ידני.</p>
+      <p>המנהלת מבקשת לרכז את כל הפעילות במערכת אחת ולהתחיל לעבוד בתוך שבועיים.</p>`},
+      {q:"b1a", letter:"א", short:"ב1-א | 5 שאלות ראשונות למנהלת", text:"מהן 5 השאלות הראשונות שתשאל את מנהלת המרכז?"},
+      {q:"b1b", letter:"ב", short:"ב1-ב | שלבי הקמה והטמעה ואחריות", text:"מהם שלבי ההקמה וההטמעה שתבצע ובאיזה סדר? אילו משימות יהיו באחריותך ואילו באחריות הלקוח?"},
+      {q:"b1c", letter:"ג", short:"ב1-ג | מוכנות לעלייה לאוויר", text:"כיצד תוודא שהמרכז מוכן לעלייה לאוויר?"},
+      {html:`<p style="margin-top:26px">במהלך ההטמעה מתברר שהלקוח לא ביצע את המשימות שהוגדרו לו, ובכלל זה הזנת מידע והגדרות שבאחריותו. מנהלת המרכז מצפה שתבצע את העבודה במקומה ואומרת:</p>
+      ${quote("מנהלת המרכז","אין לנו זמן להתעסק עם זה. שילמנו לכם על הטמעה כדי שתעשו את הדברים האלה בשבילנו. אחרת, על מה שילמנו?")}`},
+      {q:"b1d", letter:"ד", short:"ב1-ד | תגובה למנהלת וניהול הפרויקט", text:"נסח את התגובה שלך למנהלת והסבר כיצד תמשיך לנהל את הפרויקט לאור המצב."}
+    ]},
+
+  { id:"b2", part:"ב", rail:"בוקר עם 15 לקוחות", title:"חלק ב׳, שאלה 2: בוקר עם 15 לקוחות", rec:"זמן מומלץ לחלק ב׳ כולו: 35 דקות",
+    blocks:[
+      {html:`<p class="lead">אתה מנהל במקביל 15 לקוחות הנמצאים בשלבים שונים של הטמעה. השעה 09:00 בבוקר ולפניך המצבים הבאים:</p>
+      <ul class="plain">
+        <li><b>לקוח א׳</b>: אמור לעלות לאוויר מחר, אך טרם העביר את קובץ הנתונים הנדרש.</li>
+        <li><b>לקוח ב׳</b>: סיים את תהליך ההטמעה ואת מכסת שעות ההדרכה שרכש. הוא ממשיך לפנות אליך באופן אישי מדי יום בשאלות ובבקשות לביצוע פעולות במערכת, למרות שהופנה לצוות התמיכה.</li>
+        <li><b>לקוח ג׳</b>: כבר עובד במערכת ומדווח על בעיה שמונעת ממנו לקבוע תורים.</li>
+        <li><b>לקוח ד׳</b>: מתחיל הטמעה היום ויש לך פגישת אפיון מתואמת איתו.</li>
+        <li><b>לקוח ה׳</b>: עליך להשלים עבורו שעתיים של עבודת הקמה שהתחייבת לסיים היום.</li>
+      </ul>`},
+      {q:"b2a", letter:"א", short:"ב2-א | ניהול יום העבודה", text:"כיצד תנהל את יום העבודה שלך? הצג את סדר הפעולות, חלוקת הזמן ואופן הטיפול בכל אחד מהלקוחות."},
+      {html:`<p style="margin-top:26px">לקוח ב׳ פונה אליך שוב ואומר:</p>
+      ${quote("לקוח ב׳","אני לא רוצה לפנות לתמיכה ולהסביר בכל פעם מחדש. אתה מכיר אותנו ואת המערכת שלנו. אני מצפה שתמשיך ללוות אותנו, במיוחד אחרי כל הכסף ששילמנו על ההטמעה.")}`},
+      {q:"b2b", letter:"ב", short:"ב2-ב | הודעה ללקוח ב׳", text:"נסח את ההודעה שתשלח ללקוח."},
+      {q:"b2c", letter:"ג", short:"ב2-ג | עבודה מול הצוות ומניעת הישנות", text:"כיצד תפעל מול יתר חברי הצוות כדי להתמודד עם המצב ולמנוע את הישנותו?"}
+    ]},
+
+  { id:"b3", part:"ב", rail:"מסך שלא קיים במערכת", title:"חלק ב׳, שאלה 3: מסך שלא קיים במערכת", rec:"זמן מומלץ לחלק ב׳ כולו: 35 דקות",
+    blocks:[
+      {html:`<p class="lead">מנהלת מרפאה מבקשת לפתח מסך ייעודי שיציג את כל המטופלים שצריכים לחזור לטיפול, כדי שהמזכירות יוכלו ליצור איתם קשר ולתאם תור נוסף.</p>
+      <p>במערכת אין מסך ייעודי כזה, אך קיימות היכולות הבאות:</p>
+      <ul class="plain">
+        <li>שדות מותאמים בכרטיס המטופל.</li>
+        <li>משימות הכוללות תאריך יעד ואחראי לביצוע.</li>
+        <li>דוחות עם אפשרויות סינון.</li>
+        <li>יומן פגישות.</li>
+        <li>תבניות הודעות לשליחה למטופלים.</li>
+      </ul>`},
+      {q:"b3a", letter:"א", short:"ב3-א | מה לברר לפני הצעת פתרון", text:"מה תברר מול המנהלת לפני שתציע פתרון?"},
+      {q:"b3b", letter:"ב", short:"ב3-ב | הפתרון ותהליך העבודה", text:"איזה פתרון תציע באמצעות היכולות הקיימות במערכת? פרט כיצד ייראה תהליך העבודה בפועל, מרגע סיום הטיפול ועד לתיאום התור הבא."},
+      {html:`<p style="margin-top:26px">לאחר שהצגת את הפתרון, המנהלת מגיבה:</p>
+      ${quote("מנהלת המרפאה","זה לא מה שביקשתי. במערכת הקודמת שלי היה מסך כזה. אני לא מוכנה שהעובדים שלי יצטרכו לשנות את צורת העבודה שלהם. אני מבקשת שתעבירו את זה לפיתוח ותגידו לי מתי זה יהיה מוכן.")}`},
+      {q:"b3c", letter:"ג", short:"ב3-ג | תגובה למנהלת", text:"נסח את התגובה שלך למנהלת."},
+      {q:"b3d", letter:"ד", short:"ב3-ד | העברה לצוות המוצר", text:"כיצד תחליט אם להעביר את הדרישה לצוות המוצר? ככל שתחליט להעביר אותה, פרט איזה מידע תעביר לצוות ובאיזו צורה."}
+    ]},
+
+  { id:"c1", part:"ג", partTitle:"ניהול והובלת תהליכים", rail:"12 פרויקטים במקביל", title:"חלק ג׳, שאלה 1: 12 פרויקטים במקביל", rec:"זמן מומלץ לחלק ג׳ כולו: 20 דקות",
+    blocks:[
+      {html:`<p class="lead">אתה מנהל 12 פרויקטים של הטמעה במקביל. לכל לקוח מועד התחלה שונה, מספר פגישות שונה, משימות פתוחות ודרישות שונות.</p>
+      <p>מנהל הצוות מבקש ממך להציג בכל רגע תמונת מצב ברורה של כלל הפרויקטים.</p>`},
+      {q:"c1a", letter:"א", short:"ג1-א | כלי המעקב אחר הפרויקטים", text:"כיצד תנהל את המעקב השוטף אחר הפרויקטים? הצג דוגמה למבנה הטבלה או לכלי המעקב שבו היית משתמש, כולל המידע שהיית מנהל בו."},
+      {q:"c1b", letter:"ב", short:"ג1-ב | זיהוי פרויקטים שדורשים תשומת לב", text:"כיצד תדע אילו פרויקטים דורשים את תשומת ליבך, גם כאשר הלקוחות עצמם אינם פונים אליך?"}
+    ]},
+
+  { id:"c2", part:"ג", rail:"שבוע לפני עלייה לאוויר", title:"חלק ג׳, שאלה 2: שבוע לפני עלייה לאוויר", rec:"זמן מומלץ לחלק ג׳ כולו: 20 דקות",
+    blocks:[
+      {html:`<p class="lead">לקוח נמצא באמצע תהליך ההטמעה. בעוד שבוע הוא אמור להתחיל לעבוד במערכת החדשה.</p>
+      <ul class="plain">
+        <li>מנהלת העסק השתתפה בכל פגישות ההדרכה.</li>
+        <li>שני עובדים עדיין לא התחברו למערכת.</li>
+        <li>חלק מהגדרות המערכת טרם הושלמו.</li>
+        <li>לא בוצעה התנסות מלאה בתהליך העבודה.</li>
+        <li>מנהלת העסק טוענת שהכול בסדר ומבקשת לסיים את ההטמעה במועד שנקבע.</li>
+      </ul>`},
+      {q:"c2a", letter:"א", short:"ג2-א | האם להתקדם ומה לעשות השבוע", text:"האם לדעתך ניתן להתקדם כמתוכנן? מה תעשה במהלך השבוע הקרוב?"},
+      {q:"c2b", letter:"ב", short:"ג2-ב | תשובה למנהלת העסק", text:"מה תענה למנהלת העסק?"}
+    ]},
+
+  { id:"c3", part:"ג", rail:"פגישת אפיון ראשונה", title:"חלק ג׳, שאלה 3: פגישת אפיון ראשונה", rec:"זמן מומלץ לחלק ג׳ כולו: 20 דקות",
+    blocks:[
+      {html:`<p class="lead">בפגישת אפיון ראשונה, לקוח אומר לך:</p>
+      ${quote("הלקוח","אני רוצה שהמערכת תנהל לי את כל העסק. חשוב לי שהעובדים ידעו מה לעשות, שהלקוחות יקבלו שירות טוב ושאני אוכל לדעת בכל רגע מה קורה בעסק.")}`},
+      {q:"c3a", letter:"א", short:"ג3-א | 5 שאלות להבנת הצרכים", text:"אילו 5 שאלות תשאל את הלקוח כדי להבין טוב יותר את הצרכים שלו?"},
+      {q:"c3b", letter:"ב", short:"ג3-ב | תשובה אפשרית ושאלות המשך", text:"בחר אחת מהשאלות שכתבת, הצג תשובה אפשרית של הלקוח וכתוב שתי שאלות המשך שהיית שואל בעקבותיה."},
+      {q:"c3c", letter:"ג", short:"ג3-ג | התוצר של פגישת האפיון", text:"עם איזה תוצר היית רוצה לצאת מפגישת האפיון?"}
+    ]},
+
+  { id:"review", kind:"review", rail:"סקירה והגשה" }
+];
+const QUESTIONS = STEPS.flatMap(s => (s.blocks||[]).filter(b => b.q).map(b => ({...b, step:s.id})));
+
+/* ===== מצב ושמירה ===== */
+let state = { candidate:{name:"",email:"",phone:""}, answers:{}, startedAt:null, step:0, submitted:false, submittedAt:null };
+try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (s) state = Object.assign(state, s); } catch(e) {}
+let saveT, savedT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); flashSaved(); } catch(e) {}
+  }, 300);
+}
+function flashSaved(){
+  const el = document.getElementById("saved"); el.classList.add("show");
+  clearTimeout(savedT); savedT = setTimeout(() => el.classList.remove("show"), 1400);
+}
+
+const $main = document.getElementById("main");
+const $rail = document.getElementById("rail");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const answered = id => (state.answers[id] || "").trim().length > 0;
+const stepDone = s => s.blocks ? s.blocks.filter(b=>b.q).every(b => answered(b.q)) : false;
+
+/* ===== שעון ===== */
+function fmt(ms){
+  const t = Math.max(0, Math.floor(ms/1000)), h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = t%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0");
+}
+function tick(){
+  if (!state.startedAt) return;
+  const end = state.submittedAt || Date.now();
+  const ms = end - state.startedAt, min = ms/60000;
+  document.getElementById("clock").hidden = false;
+  document.getElementById("timebar").classList.add("on");
+  document.getElementById("elapsed").textContent = fmt(ms);
+  const fill = (id, from, len) => document.getElementById(id).style.width = Math.min(100, Math.max(0, (min-from)/len*100)) + "%";
+  fill("s1", 0, 20); fill("s2", 20, 35); fill("s3", 55, 20);
+}
+setInterval(tick, 1000);
+
+/* ===== סרגל שלבים ===== */
+function renderRail(){
+  let html = "", lastPart = null;
+  STEPS.forEach((s, i) => {
+    if (s.part && s.part !== lastPart){ html += `<h4>חלק ${s.part}׳: ${esc(STEPS.find(x=>x.part===s.part).partTitle)}</h4>`; lastPart = s.part; }
+    if (!s.part && i === STEPS.length-1) html += `<h4>סיום</h4>`;
+    const locked = !state.startedAt && i > 0;
+    const done = s.kind === "start" ? !!state.startedAt : stepDone(s);
+    html += `<button type="button" data-go="${i}" ${i===state.step && !state.submitted?'aria-current="step"':''} ${locked||state.submitted?'disabled':''}>
+      <span class="dot ${done?'done':''}">${done?'✓':''}</span><span>${esc(s.rail)}</span></button>`;
+  });
+  $rail.innerHTML = html;
+}
+$rail.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (!b || b.disabled) return;
+  go(+b.dataset.go);
+});
+
+/* ===== מסכים ===== */
+function render(){
+  renderRail(); tick();
+  if (state.submitted) return renderDone();
+  const s = STEPS[state.step];
+  if (s.kind === "start") return renderStart();
+  if (s.kind === "review") return renderReview();
+  renderStep(s);
+}
+
+function mstep(){ return `<div class="mstep">שלב ${state.step+1} מתוך ${STEPS.length}</div>`; }
+
+function renderStart(){
+  const c = state.candidate;
+  $main.innerHTML = `${mstep()}<div class="card">
+    <h1>מטלת בית לתפקיד Onboarding Specialist</h1>
+    <p class="lead">מטרת המטלה היא להכיר את דרך החשיבה ואופן העבודה שלך. אין צורך בהיכרות מוקדמת עם המערכת או עם תחום הפעילות שלנו.</p>
+    <div class="facts">
+      <div class="fact"><b>75 דקות</b><span>משך מומלץ</span></div>
+      <div class="fact"><b>3 חלקים</b><span>22 שאלות פתוחות</span></div>
+      <div class="fact"><b>48 שעות</b><span>להגשה מקבלת המטלה</span></div>
+    </div>
+    <ul class="plain">
+      <li>יש לענות בצורה קצרה, עניינית ומעשית. אם חסר מידע, יש לציין מה חסר וכיצד היית מתקדם.</li>
+      <li>ניתן להיעזר בכלים ובמקורות מידע, תוך ציון אופן השימוש בהם.</li>
+      <li>במסגרת ראיון ההמשך תתבקש להסביר את תשובותיך ולהתמודד עם מצבים נוספים.</li>
+      <li>התשובות נשמרות אוטומטית בדפדפן הזה, כך שאפשר לסגור ולחזור. השעון מתחיל לרוץ כשלוחצים על ״התחלת המטלה״.</li>
+    </ul>
+    <h2 style="font-size:21px;margin-top:26px">הפרטים שלך</h2>
+    <div class="field"><label for="f-name">שם מלא</label><input id="f-name" autocomplete="name" value="${esc(c.name)}"><div class="err" id="e-name"></div></div>
+    <div class="field"><label for="f-email">אימייל</label><input id="f-email" type="email" dir="ltr" autocomplete="email" value="${esc(c.email)}"><div class="err" id="e-email"></div></div>
+    <div class="field"><label for="f-phone">טלפון</label><input id="f-phone" type="tel" dir="ltr" autocomplete="tel" value="${esc(c.phone)}"></div>
+    <div class="nav"><span></span><button class="btn primary" id="startBtn">${state.startedAt ? "המשך למטלה" : "התחלת המטלה"}</button></div>
+    <p style="text-align:center;margin-top:18px;color:var(--muted)">בהצלחה!</p>
+  </div>`;
+  ["name","email","phone"].forEach(k => document.getElementById("f-"+k).addEventListener("input", e => { state.candidate[k] = e.target.value; save(); }));
+  document.getElementById("startBtn").onclick = () => {
+    const n = state.candidate.name.trim(), m = state.candidate.email.trim();
+    document.getElementById("e-name").textContent = n ? "" : "צריך למלא שם מלא";
+    document.getElementById("e-email").textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? "" : "צריך למלא כתובת אימייל תקינה";
+    if (!n || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return;
+    if (!state.startedAt) state.startedAt = Date.now();
+    save(); go(1);
+  };
+}
+
+function renderStep(s){
+  let body = "";
+  s.blocks.forEach(b => {
+    if (b.html) body += b.html;
+    else body += `<div class="q" id="q-${b.q}">
+      <label for="t-${b.q}"><span class="letter">${b.letter}</span><span>${b.text}</span></label>
+      <textarea id="t-${b.q}" data-q="${b.q}" placeholder="התשובה שלך"></textarea>
+      <div class="count" id="c-${b.q}"></div></div>`;
+  });
+  const next = STEPS[state.step+1];
+  $main.innerHTML = `${mstep()}<div class="card">
+    <p class="kicker">חלק ${s.part}׳</p>
+    <h2>${s.title.replace(/^חלק [א-ת]׳(, |: )/, "")}</h2>
+    <span class="rec">${s.rec}</span>
+    ${body}
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn">הקודם</button>
+      <button class="btn primary" id="nextBtn">${next.kind==="review" ? "לסקירה והגשה" : "הבא: " + esc(next.rail)}</button>
+    </div></div>`;
+  $main.querySelectorAll("textarea").forEach(t => {
+    t.value = state.answers[t.dataset.q] || "";
+    const grow = () => { t.style.height = "auto"; t.style.height = Math.max(150, t.scrollHeight + 4) + "px"; };
+    const cnt = () => { const w = t.value.trim() ? t.value.trim().split(/\s+/).length : 0; document.getElementById("c-"+t.dataset.q).textContent = w === 1 ? "מילה אחת" : w ? w + " מילים" : ""; };
+    grow(); cnt();
+    t.addEventListener("input", () => { state.answers[t.dataset.q] = t.value; grow(); cnt(); save(); renderRail(); });
+  });
+  document.getElementById("prevBtn").onclick = () => go(state.step-1);
+  document.getElementById("nextBtn").onclick = () => go(state.step+1);
+}
+
+function renderReview(){
+  const missing = QUESTIONS.filter(q => !answered(q.q));
+  let list = "", lastStep = null;
+  QUESTIONS.forEach(q => {
+    if (q.step !== lastStep){ const s = STEPS.find(x=>x.id===q.step); list += `<li class="grp">${esc(s.title)}</li>`; lastStep = q.step; }
+    const ok = answered(q.q);
+    list += `<li><span class="st ${ok?'ok':'no'}">${ok?'נענתה':'ללא תשובה'}</span>
+      <button type="button" data-jump="${q.step}" data-q="${q.q}">${q.letter}. ${esc(q.text)}</button></li>`;
+  });
+  $main.innerHTML = `${mstep()}<div class="card">
+    <h2>סקירה והגשה</h2>
+    <p>ענית על ${QUESTIONS.length - missing.length} מתוך ${QUESTIONS.length} שאלות. אפשר ללחוץ על כל שאלה כדי לחזור אליה.</p>
+    ${missing.length ? `<div class="warnbox">נשארו ${missing.length} שאלות ללא תשובה. אפשר להגיש גם כך, אבל כדאי לעבור עליהן קודם.</div>` : ""}
+    <ul class="rev">${list}</ul>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn">הקודם</button>
+      <button class="btn primary" id="submitBtn">הגשת המטלה</button>
+    </div>
+    <div class="err" id="subErr" style="text-align:start"></div>
+  </div>`;
+  $main.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => {
+    go(STEPS.findIndex(s => s.id === b.dataset.jump));
+    setTimeout(() => { const t = document.getElementById("t-"+b.dataset.q); if (t){ t.scrollIntoView({block:"center"}); t.focus({preventScroll:true}); } }, 50);
+  });
+  document.getElementById("prevBtn").onclick = () => go(state.step-1);
+  document.getElementById("submitBtn").onclick = submit;
+}
+
+function payload(){
+  return {
+    role: "Onboarding Specialist",
+    name: state.candidate.name.trim(), email: state.candidate.email.trim(), phone: state.candidate.phone.trim(),
+    startedAt: new Date(state.startedAt).toISOString(),
+    minutes: Math.round((Date.now() - state.startedAt)/60000),
+    questions: QUESTIONS.map(q => ({ id:q.q, label:q.short, question:q.text, answer:(state.answers[q.q]||"").trim() }))
+  };
+}
+
+function asText(p){
+  let t = `Arbox | מטלת בית – Onboarding Specialist\nשם: ${p.name}\nאימייל: ${p.email}\nטלפון: ${p.phone}\nמשך: ${p.minutes} דקות\n\n`;
+  p.questions.forEach(q => { t += `■ ${q.label}\n${q.question}\n\n${q.answer || "(ללא תשובה)"}\n\n`; });
+  return t;
+}
+
+let lastFailed = null;
+async function submit(){
+  const btn = document.getElementById("submitBtn"), err = document.getElementById("subErr");
+  const missing = QUESTIONS.filter(q => !answered(q.q)).length;
+  if (missing && !confirm(`נשארו ${missing} שאלות ללא תשובה. להגיש בכל זאת?`)) return;
+  const p = payload();
+  btn.disabled = true; btn.textContent = "שולח…"; err.textContent = "";
+  try {
+    if (!SUBMIT_URL) throw new Error("no-url");
+    await fetch(SUBMIT_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(p) });
+    state.submitted = true; state.submittedAt = Date.now(); lastFailed = null;
+    save(); render(); window.scrollTo(0,0);
+  } catch(e) {
+    lastFailed = p;
+    state.submitted = true; state.submittedAt = Date.now(); state.sendFailed = true;
+    save(); render(); window.scrollTo(0,0);
+  }
+}
+
+function renderDone(){
+  const failed = state.sendFailed;
+  $main.innerHTML = `<div class="card donecard">
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1>${failed ? "המטלה הושלמה" : "המטלה הוגשה"}</h1>
+    <p class="lead">תודה ${esc(state.candidate.name.split(" ")[0] || "")}. ${failed ? "נשאר עוד צעד קטן כדי שהתשובות יגיעו אלינו." : "התשובות שלך התקבלו אצלנו, ונחזור אליך בהקדם."}</p>
+    ${failed ? `<div class="fallback">
+      <p><b>השליחה האוטומטית לא הצליחה.</b> התשובות שמורות. אפשר להוריד אותן כקובץ או להעתיק אותן ולשלוח במייל${CONTACT_EMAIL ? ` לכתובת <span class="ltr">${esc(CONTACT_EMAIL)}</span>` : " לאיש הקשר שלך בצוות Arbox"}.</p>
+      <div class="nav" style="justify-content:flex-start;margin-top:12px">
+        <button class="btn primary" id="dlBtn">הורדת התשובות כקובץ</button>
+        <button class="btn ghost" id="cpBtn">העתקת התשובות</button>
+        <button class="btn ghost" id="retryBtn">ניסיון שליחה חוזר</button>
+      </div></div>` : ""}
+  </div>`;
+  if (failed){
+    const p = () => { const x = payload(); x.minutes = Math.round((state.submittedAt - state.startedAt)/60000); return x; };
+    document.getElementById("dlBtn").onclick = () => {
+      const blob = new Blob(["\uFEFF" + asText(p())], {type:"text/plain;charset=utf-8"});
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `Arbox-מטלה-${(state.candidate.name||"מועמד").replace(/\s+/g,"-")}.txt`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    document.getElementById("cpBtn").onclick = async e => {
+      try { await navigator.clipboard.writeText(asText(p())); e.target.textContent = "הועתק"; } catch(_) { e.target.textContent = "ההעתקה נחסמה, אפשר להוריד כקובץ"; }
+    };
+    document.getElementById("retryBtn").onclick = async e => {
+      if (!SUBMIT_URL) { e.target.textContent = "שליחה אוטומטית לא מוגדרת"; return; }
+      e.target.disabled = true; e.target.textContent = "שולח…";
+      try {
+        await fetch(SUBMIT_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(p()) });
+        state.sendFailed = false; save(); render();
+      } catch(_) { e.target.disabled = false; e.target.textContent = "ניסיון שליחה חוזר"; }
+    };
+  }
+}
+
+function go(i){
+  if (i < 0 || i >= STEPS.length) return;
+  if (i > 0 && !state.startedAt) return;
+  state.step = i; save(); render();
+  window.scrollTo({top:0}); $main.focus({preventScroll:true});
+}
+
+render();
+</script>
+</body>
+</html>
